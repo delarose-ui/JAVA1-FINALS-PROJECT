@@ -1,0 +1,145 @@
+@baseUrl = http://localhost:8080
+@token = PASTE_TOKEN_HERE
+
+### Log in; copy token to the variable above
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"demo@cstimer.test","password":"Demo12345!"}
+
+### Register a new user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"firstName":"New","lastName":"Cuber","email":"new@iacademy.test","password":"Classroom123!"}
+
+### My profile
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{token}}
+
+### Update my name
+PUT {{baseUrl}}/api/users/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"firstName":"Alex","lastName":"Santos"}
+
+### Change my password (log in again afterwards)
+PUT {{baseUrl}}/api/users/me/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"oldPassword":"Demo12345!","newPassword":"NewPassword123!","newPassword2":"NewPassword123!"}
+
+### New 3x3 random-move scramble (length is optional: 15 to 30, default 20)
+GET {{baseUrl}}/api/scrambles/3x3?length=20
+Authorization: Bearer {{token}}
+
+### New 3x3 random-state scramble (every position equally likely, at most 25 moves)
+GET {{baseUrl}}/api/scrambles/3x3?mode=random-state
+Authorization: Bearer {{token}}
+
+### My sessions with solve counts
+GET {{baseUrl}}/api/sessions
+Authorization: Bearer {{token}}
+
+### Create a session
+POST {{baseUrl}}/api/sessions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Weekend practice"}
+
+### Rename a session (change the id)
+PUT {{baseUrl}}/api/sessions/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Evening practice"}
+
+### Delete a session and its solves (change the id)
+DELETE {{baseUrl}}/api/sessions/2
+Authorization: Bearer {{token}}
+
+### Save a solve in session 1 (change the id; penalty and solvedAt are optional)
+POST {{baseUrl}}/api/sessions/1/solves
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"timeMs":12345,"scramble":"R U2 F' D L2 B","penalty":"NONE","solvedAt":"2026-11-24T08:00:00Z","comment":"clean solve"}
+
+### Save a +2 solve
+POST {{baseUrl}}/api/sessions/1/solves
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"timeMs":10000,"scramble":"U R2 F B' L D2","penalty":"PLUS_TWO"}
+
+### List solves of session 1, newest first (limit 1 to 500, default 100)
+GET {{baseUrl}}/api/sessions/1/solves?limit=50
+Authorization: Bearer {{token}}
+
+### Next page: pass the id of the last solve you received as before
+GET {{baseUrl}}/api/sessions/1/solves?limit=50&before=1
+Authorization: Bearer {{token}}
+
+### Change the penalty of a solve (NONE, PLUS_TWO or DNF; change the id)
+PATCH {{baseUrl}}/api/solves/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"penalty":"PLUS_TWO"}
+
+### Change the comment of a solve (null or "" clears it)
+PATCH {{baseUrl}}/api/solves/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"comment":"lockup on PLL"}
+
+### Delete one solve (change the id)
+DELETE {{baseUrl}}/api/solves/1
+Authorization: Bearer {{token}}
+
+### Reset session 1: delete all its solves, keep the session (change the id)
+DELETE {{baseUrl}}/api/sessions/1/solves
+Authorization: Bearer {{token}}
+
+### Statistics of session 1: single, mo3, ao100, session mean and average (no ao5, no ao12)
+GET {{baseUrl}}/api/sessions/1/stats
+Authorization: Bearer {{token}}
+
+### Time, mo3 and ao100 after every solve, oldest first (data for the graph)
+GET {{baseUrl}}/api/sessions/1/stats/trend
+Authorization: Bearer {{token}}
+
+### My settings
+GET {{baseUrl}}/api/settings
+Authorization: Bearer {{token}}
+
+### Save my settings (all fields; activeSessionId may be null)
+PUT {{baseUrl}}/api/settings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"inspectionEnabled":true,"hideTimeWhileRunning":false,"timePrecision":3,"activeSessionId":1}
+
+### Export session 1 as CSV (or format=json)
+GET {{baseUrl}}/api/sessions/1/export?format=csv
+Authorization: Bearer {{token}}
+
+### Import solves into session 1 from a JSON body (a file upload works too: multipart field "file")
+POST {{baseUrl}}/api/sessions/1/import
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[{"timeMs":11000,"scramble":"R U R' U'"},{"timeMs":13000,"scramble":"F2 B2","penalty":"DNF","comment":"popped"}]
+
+### Import solves from CSV text (same columns as the export; only time_ms and scramble are required)
+POST {{baseUrl}}/api/sessions/1/import
+Authorization: Bearer {{token}}
+Content-Type: text/csv
+
+time_ms,penalty,scramble,comment,solved_at
+12000,NONE,R U2 F,,2026-11-24T08:00:00Z
+12500,PLUS_TWO,L D B2,"lockup, then recovered",2026-11-24T08:01:00Z
