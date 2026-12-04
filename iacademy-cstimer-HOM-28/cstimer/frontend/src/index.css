@@ -847,3 +847,244 @@ fieldset.setting {
     min-height: 40vh;
   }
 }
+
+/* ---------- Time Attack: tiers, watermelon fuse, "You lost" juice splash ---------- */
+.attack-panel {
+  margin: 0.6rem 0 0;
+}
+
+.tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+}
+
+.tier-row .tier[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+}
+
+.tier-row .tier.cleared {
+  color: var(--timer-ready);
+}
+
+.attack-note {
+  margin: 0.5rem 0 0;
+  min-height: 1.4rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.attack-note.won { color: var(--timer-ready); font-weight: 700; }
+.attack-note.missed { color: var(--best); font-weight: 700; }
+
+.attack-stage {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+}
+
+.attack-stage.on .timer-area {
+  width: auto;
+  flex: 1;
+}
+
+.timer-display.urgent .timer-digits {
+  color: var(--timer-holding);
+  animation: urgent-pulse 0.5s ease-in-out infinite;
+}
+
+@keyframes urgent-pulse {
+  50% { opacity: 0.55; }
+}
+
+.watermelon {
+  flex: 0 0 clamp(7rem, 18vw, 12rem);
+  pointer-events: none;
+}
+
+.watermelon svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.watermelon .spark {
+  animation: spark-flicker 0.18s steps(2) infinite;
+}
+
+@keyframes spark-flicker {
+  50% { opacity: 0.7; }
+}
+
+.watermelon.urgent .melon-body {
+  animation: melon-shake 0.12s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes melon-shake {
+  25% { transform: translateX(-2px) rotate(-1deg); }
+  75% { transform: translateX(2px) rotate(1deg); }
+}
+
+.watermelon .half,
+.watermelon .seed,
+.watermelon .drop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+.watermelon .half-left { animation-name: half-left; }
+.watermelon .half-right { animation-name: half-right; }
+.watermelon .seed { animation-name: fly-seed; }
+.watermelon .drop { animation-name: fly-drop; }
+
+@keyframes half-left {
+  to { transform: translate(-70px, 22px) rotate(-35deg); opacity: 0.85; }
+}
+
+@keyframes half-right {
+  to { transform: translate(70px, 22px) rotate(35deg); opacity: 0.85; }
+}
+
+@keyframes fly-seed {
+  to { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)); }
+}
+
+@keyframes fly-drop {
+  60% { opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; }
+}
+
+.lost-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 0, 8, 0.55);
+  animation: lost-fade 0.25s ease-out;
+}
+
+@keyframes lost-fade {
+  from { opacity: 0; }
+}
+
+.lost-juice {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.lost-juice span {
+  position: absolute;
+  border-radius: 50% 45% 55% 50%;
+  background: radial-gradient(circle at 40% 35%, #ff758f, #ff4d6d 55%, #c9184a);
+  opacity: 0.88;
+  transform: translate(-50%, -50%) scale(0);
+  animation: splash 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) forwards, drip 4s 0.5s ease-in forwards;
+}
+
+@keyframes splash {
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes drip {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, 15%) scale(1, 1.25); opacity: 0.7; }
+}
+
+.lost-card {
+  position: relative;
+  padding: 1.5rem 2.5rem;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.5);
+}
+
+.lost-card h2 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  color: var(--danger);
+}
+
+.lost-card p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.lost-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+@media (max-width: 800px) {
+  .attack-stage.on {
+    flex-direction: column;
+  }
+
+  .watermelon {
+    flex-basis: auto;
+    width: 8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watermelon .spark,
+  .watermelon.urgent .melon-body,
+  .timer-display.urgent .timer-digits,
+  .lost-juice span {
+    animation: none;
+  }
+
+  .lost-juice span {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .watermelon .half-left { transform: translate(-70px, 22px) rotate(-35deg); animation: none; }
+  .watermelon .half-right { transform: translate(70px, 22px) rotate(35deg); animation: none; }
+  .watermelon .seed,
+  .watermelon .drop { animation: none; opacity: 0; }
+}
+
+/* Password strength meter (register form) */
+.strength-hint,
+.strength-label {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.strength-label {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.strength-bar {
+  display: flex;
+  gap: 4px;
+  margin: 0.15rem 0 0.35rem;
+}
+
+.strength-bar span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  transition: background 0.2s;
+}
+
+.strength-tips {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}

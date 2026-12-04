@@ -2,6 +2,7 @@ package com.iacademy.cstimer.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import com.iacademy.cstimer.validation.StrongPassword;
 import jakarta.validation.constraints.Size;
 
 public class RegisterRequest {
@@ -17,7 +18,8 @@ public class RegisterRequest {
     @Size(max = 100)
     private String email;
     @NotBlank(message = "Password is mandatory")
-    @Size(min = 5, max = 30, message = "Password must be at least 5 characters long")
+    @Size(max = 30, message = "Password must be at most 30 characters long")
+    @StrongPassword
     private String password;
 
     public RegisterRequest() {}

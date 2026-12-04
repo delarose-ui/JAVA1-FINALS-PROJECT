@@ -1,6 +1,8 @@
 // Client-side checks that run before a request is sent. The backend validates again; these only save a round trip.
 // The register rules and messages mirror RegisterRequest on the backend.
 
+import { MAX_LENGTH, passwordRequirementError } from './passwordStrength.js'
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Returns an object of { field: message }. Empty object means the form is valid. */
@@ -22,7 +24,7 @@ function validateName(value, label) {
 
 /**
  * Same rules as RegisterRequest: names 1–30 characters, email required and well formed (max 100),
- * password 5–30 characters. confirmPassword is checked here only; the backend never sees it.
+ * password 8–30 characters with upper and lower case letters, a number and a symbol. confirmPassword is checked here only; the backend never sees it.
  */
 export function validateRegister({ firstName, lastName, email, password, confirmPassword }) {
   const errors = {}
@@ -38,8 +40,8 @@ export function validateRegister({ firstName, lastName, email, password, confirm
   else if (trimmedEmail.length > 100) errors.email = 'Email must be at most 100 characters'
 
   if (!password) errors.password = 'Password is mandatory'
-  else if (password.length < 5) errors.password = 'Password must be at least 5 characters long'
-  else if (password.length > 30) errors.password = 'Password must be at most 30 characters long'
+  else if (password.length > MAX_LENGTH) errors.password = `Password must be at most ${MAX_LENGTH} characters long`
+  else if (passwordRequirementError(password)) errors.password = passwordRequirementError(password)
 
   if (!confirmPassword) errors.confirmPassword = 'Please confirm your password'
   else if (password !== confirmPassword) errors.confirmPassword = 'Passwords do not match'

@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { register } from '../api/auth.js'
 import { ApiError } from '../api/client.js'
 import FormField from '../components/FormField.jsx'
+import PasswordStrengthMeter from '../components/PasswordStrengthMeter.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { validateRegister } from '../utils/validation.js'
 
@@ -109,6 +110,7 @@ export default function RegisterPage() {
           onChange={update('password')}
           error={fieldErrors.password}
         />
+        <PasswordStrengthMeter password={form.password} />
         <FormField
           id="confirmPassword"
           label="Confirm password"

@@ -1,6 +1,7 @@
 package com.iacademy.cstimer.request;
 
 import jakarta.validation.constraints.NotBlank;
+import com.iacademy.cstimer.validation.StrongPassword;
 import jakarta.validation.constraints.Size;
 
 public class PasswordUpdateRequest {
@@ -10,7 +11,8 @@ public class PasswordUpdateRequest {
     private String oldPassword;
 
     @NotBlank(message = "New password is mandatory")
-    @Size(min = 5, max = 30, message = "New password must be at least 5 characters long")
+    @Size(max = 30, message = "New password must be at most 30 characters long")
+    @StrongPassword
     private String newPassword;
 
     @NotBlank(message = "Confirmed password is mandatory")
