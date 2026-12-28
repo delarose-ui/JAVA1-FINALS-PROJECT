@@ -51,23 +51,7 @@ git clone https://github.com/delarose-ui/JAVA1-FINALS-PROJECT.git
 cd JAVA1-FINALS-PROJECT
 ```
 
-**2. Add Time Attack to the app**
-
-Time Attack is stored in its own folder, so copy it over the frontend first.
-
-macOS or Linux:
-
-```bash
-cp -r time-attack/src/. iacademy-cstimer-HOM-28/cstimer/frontend/src/
-```
-
-Windows:
-
-```bat
-xcopy /E /Y time-attack\src iacademy-cstimer-HOM-28\cstimer\frontend\src
-```
-
-**3. Start the backend**
+**2. Start the backend**
 
 ```bash
 cd iacademy-cstimer-HOM-28/cstimer
@@ -76,7 +60,7 @@ sh mvnw spring-boot:run
 
 On Windows, run `mvnw.cmd spring-boot:run` instead. The API starts at http://localhost:8080, with interactive docs at http://localhost:8080/docs.
 
-**4. Start the frontend in a second terminal**
+**3. Start the frontend in a second terminal**
 
 From the repository folder:
 
@@ -108,12 +92,12 @@ npm test
 
 ```text
 JAVA1-FINALS-PROJECT/
-├── iacademy-cstimer-HOM-28/cstimer/
-│   ├── src/         Spring Boot backend and its tests
-│   ├── frontend/    React app
-│   ├── docs/        API, database and testing notes
-│   └── requests/    Postman collection and HTTP examples
-└── time-attack/     Time Attack mode (copied into frontend/src)
+├── docs/images/     Screenshots for this README
+└── iacademy-cstimer-HOM-28/cstimer/
+    ├── src/         Spring Boot backend and its tests
+    ├── frontend/    React app, including Time Attack
+    ├── docs/        API, database and testing notes
+    └── requests/    Postman collection and HTTP examples
 ```
 
 More detail: [API reference](iacademy-cstimer-HOM-28/cstimer/docs/API_REFERENCE.md) · [Database](iacademy-cstimer-HOM-28/cstimer/docs/DATABASE.md) · [Design decisions](iacademy-cstimer-HOM-28/cstimer/README.md)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { TimerController } from '../timer/TimerController.js'
 import { PHASE } from '../timer/timerMachine.js'
 import { isTypingTarget } from '../utils/typingTarget.js'
@@ -12,7 +12,7 @@ import { isTypingTarget } from '../utils/typingTarget.js'
  * - The display is refreshed with requestAnimationFrame. Times are performance.now() differences, so a tab that
  *   was in the background still gets the right final time.
  *
- * @returns { phase, elapsed, penalty, state }
+ * @returns { phase, elapsed, state, abort } (abort discards a running solve without saving it)
  */
 export function useTimer({ enabled = true, inspectionEnabled = false, onSolveFinished, areaRef }) {
   const finishRef = useRef(onSolveFinished)
@@ -113,5 +113,7 @@ export function useTimer({ enabled = true, inspectionEnabled = false, onSolveFin
 
   useEffect(() => () => controller.dispose(), [controller])
 
-  return { phase: timerState.phase, elapsed, state: timerState }
+  const abort = useCallback(() => controller.abort(), [controller])
+
+  return { phase: timerState.phase, elapsed, state: timerState, abort }
 }
