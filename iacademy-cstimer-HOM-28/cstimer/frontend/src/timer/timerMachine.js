@@ -18,6 +18,8 @@
 //   The penalty is decided by how long inspection lasted when the solve starts (on the release):
 //   up to and including 15.000 s none, over 15 s up to and including 17.000 s +2, over 17 s DNF.
 //
+// ABORT (Time Attack only): RUNNING --countdown reached zero--> IDLE, and the solve is discarded.
+//
 // "press" is Space down (auto-repeat ignored) or a touch on the timer area; "release" is Space up or the
 // touch ending. While RUNNING every key, Escape included, stops the timer.
 
@@ -117,6 +119,11 @@ export function timerReducer(state, event) {
 
     case 'OTHER_KEY_UP':
       return phase === PHASE.STOPPED ? { ...state, phase: PHASE.IDLE } : state
+
+    case 'ABORT':
+      // Time Attack ran out of time: throw the running solve away. Nothing is saved (no STOPPED, no result).
+      if (phase === PHASE.RUNNING) return { ...initialTimerState, inspectionEnabled: state.inspectionEnabled }
+      return state
 
     case 'CANCEL':
       if (phase === PHASE.INSPECTING || phase === PHASE.HOLDING || phase === PHASE.READY) {

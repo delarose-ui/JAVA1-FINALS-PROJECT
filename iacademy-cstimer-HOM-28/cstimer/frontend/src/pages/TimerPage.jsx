@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { tokenUserId } from '../utils/tokenStorage.js'
 import { useScrambles } from '../hooks/useScrambles.js'
@@ -6,6 +6,7 @@ import { useSolveQueue } from '../hooks/useSolveQueue.js'
 import { useTimer } from '../hooks/useTimer.js'
 import { useTimerData } from '../hooks/useTimerData.js'
 import { PHASE } from '../timer/timerMachine.js'
+import { clearsTier, isExpired, loadProgress, nextTier, saveProgress, tierLabel, tierMs, withClear } from '../timer/timeAttack.js'
 import GraphDialog from '../components/GraphDialog.jsx'
 import PenaltyBar from '../components/PenaltyBar.jsx'
 import RetryBanner from '../components/RetryBanner.jsx'
@@ -14,16 +15,20 @@ import { ConfirmDialog } from '../components/SessionSelector.jsx'
 import SettingsDialog from '../components/SettingsDialog.jsx'
 import SolveDetailDialog from '../components/SolveDetailDialog.jsx'
 import StatsPanel from '../components/StatsPanel.jsx'
+import LostOverlay from '../components/LostOverlay.jsx'
+import TimeAttackPanel from '../components/TimeAttackPanel.jsx'
 import TimerDisplay from '../components/TimerDisplay.jsx'
 import TimesList from '../components/TimesList.jsx'
 import TopBar from '../components/TopBar.jsx'
 import TransferDialog from '../components/TransferDialog.jsx'
 import TypingEntry from '../components/TypingEntry.jsx'
+import WatermelonFuse from '../components/WatermelonFuse.jsx'
 
 const MODE_KEY = 'cstimer.inputMode'
 const readMode = () => {
   try {
-    return localStorage.getItem(MODE_KEY) === 'typing' ? 'typing' : 'timer'
+    const saved = localStorage.getItem(MODE_KEY)
+    return saved === 'typing' || saved === 'attack' ? saved : 'timer'
   } catch {
     return 'timer'
   }
@@ -39,6 +44,9 @@ export default function TimerPage() {
   const [mode, setModeState] = useState(readMode)
   const [tab, setTab] = useState('timer') // small screens only: 'timer' | 'stats' | 'times'
   const [actionError, setActionError] = useState(null)
+  const [attack, setAttack] = useState(loadProgress) // Time Attack: { tier, cleared }
+  const [attackNote, setAttackNote] = useState(null) // { kind: 'won' | 'missed', text }
+  const [lost, setLost] = useState(false) // the countdown ran out: show the burst and the "You lost" screen
   const areaRef = useRef(null)
 
   const queue = useSolveQueue({
@@ -67,16 +75,51 @@ export default function TimerPage() {
     queue.enqueue(data.activeId, { timeMs: result.timeMs, penalty: result.penalty, scramble, solvedAt })
     scrambles.consume()
     setActionError(null)
-  }, [data.activeId, queue, scrambles])
+    if (mode === 'attack') judgeAttack(result)
+  }, [data.activeId, queue, scrambles, mode, attack]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** A solve finished in time (the countdown never hit zero): did it clear the tier, penalty included? */
+  function judgeAttack(result) {
+    const label = tierLabel(attack.tier)
+    if (clearsTier(attack.tier, result)) {
+      const progress = withClear(attack, attack.tier)
+      setAttack(progress)
+      saveProgress(progress)
+      const next = nextTier(attack.tier)
+      setAttackNote({ kind: 'won', text: next ? `${label} cleared! Next up: ${tierLabel(next)}.` : `${label} cleared! You beat every tier.` })
+    } else {
+      setAttackNote({ kind: 'missed', text: `Stopped in time, but the penalty put you over ${label}. Try again.` })
+    }
+  }
 
   const anyDialog = dialog !== null || sessionDialogOpen
   const timer = useTimer({
-    enabled: !anyDialog && mode === 'timer' && data.activeId !== null,
+    enabled: !anyDialog && !lost && mode !== 'typing' && data.activeId !== null,
     inspectionEnabled: Boolean(settings?.inspectionEnabled),
     onSolveFinished,
     areaRef,
   })
   const inspecting = timer.state.inspectionStart !== null
+  const attackOn = mode === 'attack'
+
+  // Time Attack: when the countdown reaches zero the solve is thrown away and the watermelon bursts.
+  useEffect(() => {
+    if (attackOn && timer.phase === PHASE.RUNNING && isExpired(attack.tier, timer.elapsed)) {
+      timer.abort()
+      setLost(true)
+      setAttackNote(null)
+    }
+  }, [attackOn, attack.tier, timer.phase, timer.elapsed, timer.abort]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (timer.phase === PHASE.RUNNING) setAttackNote(null)
+  }, [timer.phase])
+  const selectTier = (tier) => {
+    const progress = { ...attack, tier }
+    setAttack(progress)
+    saveProgress(progress)
+    setAttackNote(null)
+  }
+  const fuseState = lost ? 'burst' : attackOn && timer.phase === PHASE.RUNNING ? 'burning' : 'idle'
   const focus = inspecting || [PHASE.HOLDING, PHASE.READY, PHASE.RUNNING].includes(timer.phase)
 
   // The last solve: a queued one first (it is newer), else the newest saved one.
@@ -135,10 +178,12 @@ export default function TimerPage() {
           <div className={focus ? 'focus-hidden' : undefined}>
             <ScrambleBar scrambles={scrambles} />
             <RetryBanner items={queue.items} precision={precision} onRetry={queue.retryNow} onDiscard={queue.discard} />
+            {attackOn && <TimeAttackPanel tier={attack.tier} cleared={attack.cleared} onSelect={selectTier} note={attackNote} />}
           </div>
 
+          <div className={`attack-stage${attackOn ? ' on' : ''}`}>
           <div className="timer-area" ref={areaRef}>
-            {mode === 'timer' ? (
+            {mode !== 'typing' ? (
               <TimerDisplay
                 phase={timer.phase}
                 elapsed={timer.elapsed}
@@ -146,10 +191,13 @@ export default function TimerPage() {
                 precision={precision}
                 hideWhileRunning={Boolean(settings?.hideTimeWhileRunning)}
                 lastSolve={lastShown}
+                limitMs={attackOn ? tierMs(attack.tier) : null}
               />
             ) : (
               <TypingEntry disabled={data.activeId === null} onSubmit={({ timeMs, penalty }) => saveSolve(timeMs, penalty)} />
             )}
+          </div>
+          {attackOn && <WatermelonFuse tier={attack.tier} elapsed={timer.elapsed} state={fuseState} />}
           </div>
 
           <div className={focus ? 'focus-hidden' : undefined}>
@@ -163,9 +211,10 @@ export default function TimerPage() {
             <div className="mode-toggle" role="group" aria-label="Input mode">
               <button type="button" aria-pressed={mode === 'timer'} onClick={() => setMode('timer')}>Timer</button>
               <button type="button" aria-pressed={mode === 'typing'} onClick={() => setMode('typing')}>Typing</button>
+              <button type="button" aria-pressed={mode === 'attack'} onClick={() => setMode('attack')}>Time Attack</button>
             </div>
             <p className="keyboard-hint">
-              {mode === 'timer'
+              {mode !== 'typing'
                 ? settings?.inspectionEnabled
                   ? 'Press Space to inspect, then hold Space to arm and release to start. Any key stops.'
                   : 'Hold Space to arm, release to start, any key to stop. Esc cancels.'
@@ -187,6 +236,10 @@ export default function TimerPage() {
           />
         </aside>
       </div>
+
+      {lost && (
+        <LostOverlay tierLabel={tierLabel(attack.tier)} onClose={() => setLost(false)} onRetry={() => setLost(false)} />
+      )}
 
       {dialog === 'settings' && settings && (
         <SettingsDialog settings={settings} email={user?.email} onChange={data.updateSettings}

@@ -35,6 +35,8 @@ export class TimerController {
   otherKeyDown() { this.dispatch('OTHER_KEY_DOWN') }
   otherKeyUp() { this.dispatch('OTHER_KEY_UP') }
   cancel() { this.dispatch('CANCEL') }
+  /** Discard a running solve without saving it (Time Attack: the countdown hit zero). */
+  abort() { this.dispatch('ABORT') }
   setInspection(enabled) { this.dispatch('SET_INSPECTION', { enabled }) }
 
   /** Milliseconds since the solve started (RUNNING) or since inspection started (INSPECTING/HOLDING/READY). */

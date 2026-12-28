@@ -32,7 +32,7 @@ Open http://localhost:5173 and log in. Keep the dev server on port 5173: that is
 ## Test
 
 - Backend: `./mvnw test` (221 tests; each test class uses its own temporary SQLite file).
-- Frontend: `cd frontend && npm test` (89 tests, Vitest with jsdom).
+- Frontend: `cd frontend && npm test` (109 tests, Vitest with jsdom).
 - `requests/demo.http` (IntelliJ HTTP client or VS Code REST Client) and `requests/iacademy-cstimer.postman_collection.json` (Postman; folders 1 to 8 run end to end in the Collection Runner) call every endpoint.
 
 See `docs/VERIFICATION.md` for what was run and a manual browser checklist.
@@ -48,6 +48,10 @@ See `docs/VERIFICATION.md` for what was run and a manual browser checklist.
 | Delete the last solve | Ctrl+Z (asks first) | Button under the time |
 
 With inspection on, the first press starts the 15-second countdown and the second hold starts the solve. While the timer runs, everything except the time is hidden. Click a time in the list for its details (scramble, date, penalty, comment, delete). The Typing button switches to typing mode (`12.34`, `1:02.50`, `1234`, `12.34+`, `DNF`); the choice is remembered. On screens 800 px wide or less, the stats and times are tabs below the timer.
+
+### Time Attack
+
+Pick **Time Attack** in the mode toggle, then a tier: Sub-60, 50, 40, 30, 20 or 10. The next tier unlocks when the one before is cleared (saved in `localStorage`). The digits count down from the tier limit while the watermelon's fuse burns. Stop in time, with +2 and DNF counted, to clear the tier. If the countdown reaches zero, the solve is discarded and "You lost!" is shown. The rules are in `frontend/src/timer/timeAttack.js`.
 
 ## Database
 

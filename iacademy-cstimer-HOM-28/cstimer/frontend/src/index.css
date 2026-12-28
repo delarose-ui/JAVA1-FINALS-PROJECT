@@ -866,6 +866,8 @@ fieldset.setting {
 
 .tier-row .tier.cleared {
   color: var(--timer-ready);
+  background: var(--panel);
+  border: 1px solid var(--timer-ready);
 }
 
 .attack-note {

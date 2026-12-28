@@ -175,3 +175,39 @@ describe('inspection (HOM-34)', () => {
     expect(controller.state.inspectionEnabled).toBe(false)
   })
 })
+
+describe('abort for Time Attack', () => {
+  it('discards a running solve without finishing it', () => {
+    const { controller, finished } = makeTimer()
+    controller.press()
+    vi.advanceTimersByTime(HOLD_MS)
+    controller.release()
+    expect(controller.state.phase).toBe(PHASE.RUNNING)
+    vi.advanceTimersByTime(5000)
+    controller.abort()
+    expect(controller.state.phase).toBe(PHASE.IDLE)
+    expect(controller.state.result).toBeNull()
+    expect(finished).toHaveLength(0)
+  })
+
+  it('does nothing when the timer is not running', () => {
+    const { controller } = makeTimer()
+    controller.abort()
+    expect(controller.state.phase).toBe(PHASE.IDLE)
+    controller.press()
+    controller.abort()
+    expect(controller.state.phase).toBe(PHASE.HOLDING)
+  })
+
+  it('keeps the inspection setting', () => {
+    const { controller } = makeTimer({ inspection: true })
+    controller.press()
+    controller.release()
+    controller.press()
+    vi.advanceTimersByTime(HOLD_MS)
+    controller.release()
+    expect(controller.state.phase).toBe(PHASE.RUNNING)
+    controller.abort()
+    expect(controller.state.inspectionEnabled).toBe(true)
+  })
+})
